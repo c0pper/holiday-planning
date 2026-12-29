@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  .board {
+    background: #1b1c1f; color: #e9e9ec; border-radius: 14px; padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; font-size: 11px; color: #9a9ea6;
+  }
+  .toolbar .file { display: flex; align-items: center; gap: 6px; color: #fff; font-weight: 600; font-size: 11.5px; }
+  .fdot { width: 9px; height: 9px; border-radius: 50%; background: #0d99ff; display: inline-block; }
+  .toolbar .hint { display: flex; gap: 10px; align-items: center; }
+  .canvas {
+    background-image: radial-gradient(#2a2c31 1px, transparent 1px);
+    background-size: 16px 16px; border-radius: 10px; padding: 14px 8px 10px;
+  }
+  .row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .frame-wrap { display: flex; flex-direction: column; gap: 5px; width: 322px; max-width: 100%; }
+  .frame-label { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #8ab4f8; padding: 0 4px; }
+  .frame-label b { font-weight: 600; }
+  .frame-label span { color: #7b7f87; font-variant-numeric: tabular-nums; }
+
+  /* ---------- TUBE DESIGN SYSTEM (inside frames) ---------- */
+  .frame {
+    background: #fbfaf7; color: #0b0e11; border-radius: 18px; overflow: hidden;
+    border: 1.5px solid #0d99ff; box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    font-size: 9.5px; line-height: 1.35;
+    font-family: 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+  }
+  .frame h2, .frame h3, .frame h4 { margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  .wordmark { font-weight: 700; letter-spacing: .07em; color: #0019A8; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+  .ph {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 78% 24%, #f4d8a8 0 6.5%, transparent 7%),
+      linear-gradient(150deg, transparent 58%, #2f5b55 58%),
+      linear-gradient(210deg, transparent 48%, #42766d 48%),
+      linear-gradient(180deg, #b4d0d2, #77a5a3 70%, #4d7e78);
+  }
+  .ph::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 1px, transparent 1px 11px);
+    pointer-events: none;
+  }
+  .ph--warm {
+    background:
+      radial-gradient(circle at 80% 26%, #ffe1b0 0 7%, transparent 7.5%),
+      linear-gradient(155deg, transparent 60%, #7a4a3a 60%),
+      linear-gradient(205deg, transparent 50%, #a56a4f 50%),
+      linear-gradient(180deg, #f2d2b1, #e0ae86 60%, #b8785d);
+  }
+  .ph--sea {
+    background:
+      radial-gradient(circle at 22% 22%, #ffe9c2 0 6%, transparent 6.5%),
+      linear-gradient(160deg, transparent 64%, #2c5560 64%),
+      linear-gradient(200deg, transparent 54%, #3c6f78 54%),
+      linear-gradient(180deg, #b9dbe0, #7fb2bd 60%, #4d8a96);
+  }
+  .ph--green {
+    background:
+      radial-gradient(circle at 76% 22%, #f6e3b8 0 6%, transparent 6.5%),
+      linear-gradient(150deg, transparent 56%, #2a4b38 56%),
+      linear-gradient(210deg, transparent 46%, #3e6a4d 46%),
+      linear-gradient(180deg, #b7d3b9, #7aa586 62%, #4d7a61);
+  }
+  .ph .tag {
+    position: absolute; top: 6px; left: 6px; z-index: 2;
+    background: rgba(15,25,22,.72); color: #eaf3ee;
+    font-size: 8px; letter-spacing: .02em; padding: 2px 6px; border-radius: 999px;
+    white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .frame-desk .ph .tag { font-size: 9px; }
+  .wayout {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #0019A8; color: #FFD329; font-weight: 700; font-size: 8.5px;
+    padding: 6px 10px; border-radius: 3px; letter-spacing: .03em; white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .kicker { font-size: 7.5px; letter-spacing: .14em; text-transform: uppercase; color: #0019A8; font-weight: 800; margin-bottom: 2px; }
+  .sec { padding: 11px 12px 10px; }
+  .sec + .sec { border-top: 1px solid #e3dfd5; }
+  .sec h3 { font-size: 15px; margin-bottom: 7px; color: #0b0e11; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .sec-head h3 { margin-bottom: 0; }
+
+  /* toggle */
+  .toggle { display: inline-flex; background: #eceae3; border-radius: 4px; padding: 2px; gap: 2px; font-size: 7.5px; font-weight: 700; }
+  .toggle span { padding: 3px 7px; border-radius: 3px; color: #4a4f55; white-space: nowrap; }
+  .toggle .on { background: #E1251B; color: #fff; }
+  .tr-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 0 8px; }
+  .tr-lbl { font-size: 7.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #4a4f55; }
+  .m-plate .tr-row { margin: -1px 0 9px; }
+  .d-hero .tr-row { justify-content: flex-start; gap: 9px; margin: 0 0 10px; }
+  .d-cost .tr-row { margin-bottom: 5px; }
+  .d-cost .tr-lbl { font-size: 7px; }
+
+  /* mobile header + hero */
+  .m-head { display: flex; align-items: baseline; gap: 8px; padding: 11px 12px 8px; }
+  .m-head .wordmark { font-size: 11px; }
+  .m-head span { font-size: 7.5px; color: #6b6f76; }
+  .hero-photo { height: 128px; }
+  .m-plate {
+    position: relative; z-index: 3; background: #fbfaf7; border: 1px solid #d9d4c8; border-radius: 8px;
+    margin: -18px 10px 0; padding: 10px 11px 11px; box-shadow: 0 5px 12px rgba(0,0,0,.08);
+  }
+  .m-plate h2 { font-size: 22px; line-height: 1.0; margin: 1px 0 5px; }
+  .m-plate p { margin: 0 0 8px; font-size: 9px; color: #3d434a; max-width: 250px; }
+
+  /* tappe cards */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stop-card { border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid #ddd8cc; }
+  .stop-card .ph { height: 34px; }
+  .stop-card .lab { display: flex; align-items: center; gap: 5px; padding: 4px 6px 5px; }
+  .bullet { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--c, #E1251B); }
+  .bullet.big { width: 9px; height: 9px; }
+  .stop-card .lab b { display: block; font-size: 8.8px; line-height: 1.15; }
+  .stop-card .lab span { display: block; font-size: 7.2px; color: #6b6f76; line-height: 1.2; }
+
+  /* tube route */
+  .route { margin-top: 2px; }
+  .stop { display: flex; gap: 8px; position: relative; padding-bottom: 6px; }
+  .stop:last-child { padding-bottom: 0; }
+  .rail { width: 30px; flex: none; position: relative; min-height: 28px; }
+  .rail::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 5px; background: #E1251B; }
+  .stop:first-child .rail::before { top: 50%; border-radius: 3px 3px 0 0; }
+  .stop:last-child .rail::before { bottom: 50%; border-radius: 0 0 3px 3px; }
+  .tick { position: absolute; left: 3px; top: 50%; width: 25px; height: 3px; transform: translateY(-50%); background: #0019A8; z-index: 2; border-radius: 1px; }
+  .stop-txt { padding-bottom: 1px; }
+  .stop-txt .g { display: block; font-size: 6.5px; font-weight: 800; letter-spacing: .09em; color: #E1251B; }
+  .stop-txt b { display: block; font-size: 9.8px; line-height: 1.2; color: #0b0e11; }
+  .stop-txt em { display: block; font-style: normal; font-size: 7.8px; color: #62676e; line-height: 1.25; }
+
+  /* costs */
+  .price-big { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 8px; }
+  .price-big b { font-size: 25px; color: #0019A8; line-height: 1; letter-spacing: -.02em; }
+  .price-big span { font-size: 8px; color: #62676e; }
+  .cost-row { display: grid; grid-template-columns: 76px 1fr 30px; gap: 6px; align-items: center; margin-bottom: 5px; font-size: 8.6px; }
+  .cost-row .lbl { color: #2c3136; font-weight: 600; }
+  .cost-row .amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #0b0e11; }
+  .linebar { height: 6px; border-radius: 3px; background: #eceae3; overflow: hidden; }
+  .linebar i { display: block; height: 100%; border-radius: 3px; background: var(--c, #E1251B); }
+  .cost-total {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 7px; padding-top: 6px; border-top: 1px dashed #c9c4b8;
+    font-size: 8px; color: #62676e;
+  }
+  .cost-total b { font-size: 9px; color: #0019A8; }
+
+  /* gallery with station plates */
+  .gal { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .gal .tile, .gal4 .tile { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid #ddd8cc; background: #fff; }
+  .gal .tile { height: 62px; }
+  .gal .tile .ph, .gal4 .tile .ph { position: absolute; left: 0; right: 0; top: 0; bottom: 17px; }
+  .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 17px; background: #fbfaf7;
+    display: flex; align-items: center; gap: 4px; padding: 0 5px;
+    font-size: 8px; font-weight: 700; color: #0b0e11; z-index: 2;
+  }
+  .gal4 .cap { height: 20px; font-size: 9px; padding: 0 6px; gap: 5px; }
+
+  /* info */
+  .service-card { background: #fff; border: 1px solid #ddd8cc; border-left: 4px solid #0019A8; border-radius: 6px; padding: 8px 9px; display: flex; flex-direction: column; gap: 7px; }
+  .info-row { display: flex; gap: 7px; align-items: flex-start; }
+  .ico {
+    flex: none; width: 19px; height: 19px; border-radius: 50%; background: #0019A8; color: #FFD329;
+    display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800;
+  }
+  .info-row b { display: block; font-size: 8.6px; color: #0b0e11; }
+  .info-row span { font-size: 8px; color: #565b62; }
+
+  /* CTA */
+  .cta-card {
+    background: #0019A8; color: #fff; border-radius: 8px; padding: 12px 12px 11px; margin: 10px 12px 8px;
+    position: relative; overflow: hidden;
+  }
+  .cta-card::after {
+    content: ""; position: absolute; right: -24px; top: -24px; width: 92px; height: 92px; border-radius: 50%;
+    border: 9px solid rgba(225,37,27,.85);
+  }
+  .cta-card h3 { color: #fff; font-size: 17px; margin-bottom: 3px; }
+  .cta-card p { margin: 0 0 9px; font-size: 8.5px; color: rgba(255,255,255,.85); }
+  .cta-btns { display: flex; gap: 6px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .btn-yellow { background: #FFD329; color: #0019A8; font-weight: 800; font-size: 8.5px; padding: 6px 11px; border-radius: 3px; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  .foot { text-align: center; font-size: 7.5px; color: #7c8085; padding: 0 10px 10px; }
+
+  /* ---------- DESKTOP ---------- */
+  .desk-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+  .frame-desk { width: 100%; min-width: 560px; font-size: 10px; border-radius: 12px; }
+  .dn { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; border-bottom: 2px solid #0019A8; }
+  .dn-left { display: flex; align-items: baseline; gap: 10px; }
+  .dn-left .wordmark { font-size: 14px; }
+  .dn-left span { font-size: 8px; color: #6b6f76; }
+  .dn .links { display: flex; gap: 14px; font-size: 8.5px; color: #2c3136; align-items: center; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .d-hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; padding: 15px 16px 14px; align-items: center; }
+  .d-hero .kicker { font-size: 8px; margin-bottom: 4px; }
+  .d-hero h2 { font-size: 36px; line-height: .98; color: #0b0e11; margin-bottom: 8px; }
+  .d-hero p { margin: 0 0 10px; font-size: 9.5px; color: #3d434a; max-width: 280px; }
+  .d-hero .wayout { font-size: 9px; padding: 7px 12px; }
+  .d-hero .ph { height: 158px; border-radius: 8px; border: 1px solid #ddd8cc; }
+  .d-stats { display: flex; gap: 16px; margin-top: 11px; }
+  .d-stat b { display: block; font-size: 17px; color: #0019A8; line-height: 1.05; }
+  .d-stat span { font-size: 7px; color: #62676e; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; }
+  .d-sec { padding: 10px 16px; }
+  .d-sec + .d-sec { border-top: 1px solid #e3dfd5; }
+  .d-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid4 .stop-card .ph { height: 50px; }
+  .grid4 .stop-card .lab b { font-size: 9.8px; }
+  .d-cost { background: #fff; border: 1px solid #ddd8cc; border-top: 4px solid #0019A8; border-radius: 6px; padding: 9px 11px; }
+  .d-cost .price-big b { font-size: 24px; }
+  .d-cost .cost-row { grid-template-columns: 84px 1fr 34px; margin-bottom: 4px; }
+  .fine { font-size: 7.5px; color: #7c8085; margin-top: 5px; }
+  .d-cta {
+    margin: 4px 16px 14px; background: #0019A8; color: #fff; border-radius: 8px;
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: relative; overflow: hidden;
+  }
+  .d-cta::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; border: 10px solid rgba(225,37,27,.85); }
+  .d-cta h3 { color: #fff; font-size: 18px; margin-bottom: 2px; }
+  .d-cta p { margin: 0; font-size: 8.5px; color: rgba(255,255,255,.85); }
+  .gal4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .gal4 .tile { height: 72px; }
+
+  /* ---------- NOTES ---------- */
+  .notes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .note {
+    flex: 1 1 150px; background: #f6e27a; color: #2b2917; border-radius: 6px; padding: 8px 10px;
+    font-size: 9.5px; line-height: 1.4; box-shadow: 0 4px 10px rgba(0,0,0,.25);
+  }
+  .note b { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 2px; color: #6b5a12; }
+  .note-pink { background: #f3c6cf; color: #3a1c24; }
+  .note-pink b { color: #8a4256; }
+  .note-blue { background: #bfe0f5; color: #172c3a; }
+  .note-blue b { color: #2e6382; }
+  .swatches { display: flex; gap: 4px; margin-top: 4px; }
+  .swatches i { width: 15px; height: 15px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); display: block; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="toolbar">
+    <div class="file"><span class="fdot"></span> Holiday Planning · Landing / Schema v7 — Tube style</div>
+    <div class="hint"><span>Pagina 1 di 1</span><span>Zoom auto</span></div>
+  </div>
+
+  <div class="canvas">
+    <div class="row">
+      <!-- MOBILE 1 -->
+      <div class="frame-wrap">
+        <div class="frame-label"><b>01 · Home — Mobile</b><span>390 × 844</span></div>
+        <div class="frame">
+          <div class="m-head">
+            <div class="wordmark">Viaggio 2027</div>
+            <span>Piano di viaggio · 4 giorni o una settimana</span>
+          </div>
+          <div class="hero-photo ph"><span class="tag">FOTO HERO · Lago di Bled</span></div>
+          <div class="m-plate">
+            <div class="kicker">Piano di viaggio</div>
+            <h2>Andiamo in Slovenia?</h2>
+            <p>Base a Lubiana, tra laghi, grotte e mare. 4 giorni o una settimana, da ~290 € a testa.</p>
+            <div class="tr-row"><span class="tr-lbl">Spostamenti</span><span class="toggle"><span class="on">Auto</span><span>Treni + bus</span></span></div>
+            <span class="wayout">Guarda il piano ↓</span>
+          </div>
+
+          <div class="sec">
+            <div class="kicker">Cosa vediamo</div>
+            <h3>Le tappe dalla base</h3>
+            <div class="grid2">
+              <div class="stop-card"><div class="ph ph--green"></div><div class="lab"><i class="bullet" style="--c:#E1251B"></i><div><b>Lubiana</b><span>base comoda e vivace</span></div></div></div>
+              <div class="stop-card"><div class="ph"></div><div class="lab"><i class="bullet" style="--c:#007A53"></i><div><b>Bled &amp; Bohinj</b><span>laghi e gola di Vintgar</span></div></div></div>
+              <div class="stop-card"><div class="ph ph--sea"></div><div class="lab"><i class="bullet" style="--c:#0098D4"></i><div><b>Pirano</b><span>mare e vicoli stretti</span></div></div></div>
+              <div class="stop-card"><div class="ph ph--warm"></div><div class="lab"><i class="bullet" style="--c:#EE7C0E"></i><div><b>Grotte di Škocjan</b><span>patrimonio UNESCO</span></div></div></div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="sec-head">
+              <h3>La linea del viaggio</h3>
+              <span class="toggle"><span class="on">5 giorni</span><span>1 settimana</span></span>
+            </div>
+            <div class="route">
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G1 · GIORNO 1</span><b>Milano → Lubiana</b><em>~5 h di guida, cena in centro</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G2 · GIORNO 2</span><b>Bled + gola di Vintgar</b><em>battello, castello, sentiero</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G3 · GIORNO 3</span><b>Lago di Bohinj</b><em>o Grotta di Postumia</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G4 · GIORNO 4</span><b>Pirano e la costa</b><em>tramonto sul mare</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G5 · GIORNO 5</span><b>Lubiana → Milano</b><em>rientro</em></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE 2 -->
+      <div class="frame-wrap">
+        <div class="frame-label"><b>02 · Tariffe e info — stato Treni + bus</b><span>390 × 844</span></div>
+        <div class="frame">
+          <div class="sec">
+            <div class="sec-head">
+              <div><div class="kicker">Tariffe</div><h3>Spese per persona</h3></div>
+              <span class="toggle"><span class="on">5 giorni</span><span>1 settimana</span></span>
+            </div>
+            <div class="tr-row"><span class="tr-lbl">Spostamenti</span><span class="toggle"><span>Auto</span><span class="on">Treni + bus</span></span></div>
+            <div class="price-big"><b>€ 350–390</b><span>a testa · 4 notti</span></div>
+            <div class="cost-row"><span class="lbl">Treni e bus</span><span class="linebar"><i style="--c:#0019A8; width:100%"></i></span><span class="amt">€120</span></div>
+            <div class="cost-row"><span class="lbl">Appartamento</span><span class="linebar"><i style="--c:#E1251B; width:73%"></i></span><span class="amt">€88</span></div>
+            <div class="cost-row"><span class="lbl">Cibo</span><span class="linebar"><i style="--c:#007A53; width:83%"></i></span><span class="amt">€100</span></div>
+            <div class="cost-row"><span class="lbl">Ingressi</span><span class="linebar"><i style="--c:#FFD329; width:33%"></i></span><span class="amt">€40</span></div>
+            <div class="cost-row"><span class="lbl">Varie</span><span class="linebar"><i style="--c:#EE7C0E; width:8%"></i></span><span class="amt">€10</span></div>
+            <div class="cost-total"><span>Esclusi i viaggi fino a Milano</span><b>Dettaglio voci ▾</b></div>
+          </div>
+
+          <div class="sec">
+            <div class="kicker">Galleria</div>
+            <h3>I posti in foto</h3>
+            <div class="gal">
+              <div class="tile"><div class="ph"></div><div class="cap"><i class="bullet" style="--c:#007A53"></i>Lago di Bled</div></div>
+              <div class="tile"><div class="ph ph--green"></div><div class="cap"><i class="bullet" style="--c:#007A53"></i>Bohinj</div></div>
+              <div class="tile"><div class="ph ph--sea"></div><div class="cap"><i class="bullet" style="--c:#0098D4"></i>Pirano</div></div>
+              <div class="tile"><div class="ph ph--warm"></div><div class="cap"><i class="bullet" style="--c:#EE7C0E"></i>Škocjan</div></div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <div class="kicker">Informazioni</div>
+            <h3>Come funziona</h3>
+            <div class="service-card">
+              <div class="info-row"><div class="ico">Q</div><div><b>Quando</b><span>fine aprile–maggio, evitando Pasqua e il 1° maggio</span></div></div>
+              <div class="info-row"><div class="ico">C</div><div><b>Come</b><span>treni e bus da Milano (~6–8 h) e gite in bus o treno</span></div></div>
+              <div class="info-row"><div class="ico">D</div><div><b>Chi</b><span>Da Napoli, Ferrara, Verona e Dublino</span></div></div>
+            </div>
+          </div>
+
+          <div class="cta-card">
+            <h3>Chi viene?</h3>
+            <p>Dimmi quale periodo ti va e fissiamo la data.</p>
+            <div class="cta-btns">
+              <span class="btn-yellow">Scrivimi →</span>
+            </div>
+          </div>
+          <div class="foot">Bozza per decidere insieme · Mar–Mag 2027</div>
+        </div>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame-label"><b>01b · Itinerario — stato Treni + bus</b><span>390 × 844</span></div>
+        <div class="frame">
+          <div class="m-head">
+            <div class="wordmark">Viaggio 2027</div>
+            <span>Piano di viaggio · 4 giorni o una settimana</span>
+          </div>
+          <div class="sec">
+            <div class="sec-head">
+              <h3>La linea del viaggio</h3>
+              <span class="toggle"><span class="on">5 giorni</span><span>1 settimana</span></span>
+            </div>
+            <div class="tr-row"><span class="tr-lbl">Spostamenti</span><span class="toggle"><span>Auto</span><span class="on">Treni + bus</span></span></div>
+            <div class="route">
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G1 · GIORNO 1</span><b>Milano → Lubiana</b><em>bus diretto ~8 h, da ~€20 (o treno via Trieste ~7–8 h)</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G2 · GIORNO 2</span><b>Bled + gola di Vintgar</b><em>bus Arriva ~1 h–1 h25, ~€7 a tratta</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G3 · GIORNO 3</span><b>Lago di Bohinj</b><em>bus via Bled ~2 h, ~€10 (giornaliero €18); o treno per Postumia ~1h15, €6,50</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G4 · GIORNO 4</span><b>Pirano e la costa</b><em>bus diretto ~2 h, giornaliero IJPP €18</em></div></div>
+              <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G5 · GIORNO 5</span><b>Lubiana → Milano</b><em>bus diretto ~7,5–8 h, da ~€20</em></div></div>
+            </div>
+          </div>
+          <div class="sec">
+            <div class="kicker">Biglietti</div>
+            <h3>Cosa sapere</h3>
+            <div class="service-card">
+              <div class="info-row"><div class="ico">B</div><div><b>Bus Milano–Lubiana</b><span>FlixBus e Itabus diretti, da ~€17–30 a tratta: meglio prenotare in anticipo</span></div></div>
+              <div class="info-row"><div class="ico">T</div><div><b>Treno via Trieste</b><span>Milano–Trieste Frecciarossa + Trieste–Lubiana (~2h50, ~€10–18)</span></div></div>
+              <div class="info-row"><div class="ico">I</div><div><b>In Slovenia: IJPP</b><span>stessa tariffa per bus e treni regionali; giornaliero ~€18</span></div></div>
+            </div>
+            <div class="cost-total"><span>Trasporti stimati, 5 giorni</span><b>~€100–120 a testa</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESKTOP -->
+    <div class="frame-wrap" style="width:100%; margin-top:14px;">
+      <div class="frame-label"><b>03 · Home — Desktop</b><span>1280 × 800</span></div>
+      <div class="desk-scroll">
+      <div class="frame frame-desk">
+        <div class="dn">
+          <div class="dn-left">
+            <div class="wordmark">Viaggio 2027</div>
+            <span>Piano di viaggio · 4 giorni o una settimana</span>
+          </div>
+          <div class="links"><span>Cosa vediamo</span><span>Itinerario</span><span>Costi</span><span>Galleria</span></div>
+        </div>
+        <div class="d-hero">
+          <div>
+            <div class="kicker">Piano di viaggio</div>
+            <h2>Andiamo in<br>Slovenia?</h2>
+            <p>Base a Lubiana, tra laghi, grotte e mare. 4 giorni o una settimana, con i costi stimati a testa.</p>
+            <div class="tr-row"><span class="tr-lbl">Spostamenti</span><span class="toggle"><span class="on">Auto</span><span>Treni + bus</span></span></div>
+            <span class="wayout">Guarda il piano ↓</span>
+            <div class="d-stats">
+              <div class="d-stat"><b>~290 €</b><span>a testa · 5 gg</span></div>
+              <div class="d-stat"><b>~410 €</b><span>a testa · 1 sett.</span></div>
+              <div class="d-stat"><b>5 h</b><span>auto da Milano</span></div>
+            </div>
+          </div>
+          <div class="ph"><span class="tag">FOTO HERO · Lago di Bled</span></div>
+        </div>
+
+        <div class="d-sec">
+          <div class="grid4">
+            <div class="stop-card"><div class="ph ph--green"></div><div class="lab"><i class="bullet" style="--c:#E1251B"></i><div><b>Lubiana</b><span>base comoda e vivace</span></div></div></div>
+            <div class="stop-card"><div class="ph"></div><div class="lab"><i class="bullet" style="--c:#007A53"></i><div><b>Bled &amp; Bohinj</b><span>laghi e gola di Vintgar</span></div></div></div>
+            <div class="stop-card"><div class="ph ph--sea"></div><div class="lab"><i class="bullet" style="--c:#0098D4"></i><div><b>Pirano</b><span>mare e vicoli stretti</span></div></div></div>
+            <div class="stop-card"><div class="ph ph--warm"></div><div class="lab"><i class="bullet" style="--c:#EE7C0E"></i><div><b>Grotte di Škocjan</b><span>patrimonio UNESCO</span></div></div></div>
+          </div>
+        </div>
+
+        <div class="d-sec">
+          <div class="d-cols">
+            <div>
+              <div class="sec-head"><h3>La linea del viaggio</h3><span class="toggle"><span class="on">5 giorni</span><span>1 settimana</span></span></div>
+              <div class="route">
+                <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G1 · GIORNO 1</span><b>Milano → Lubiana</b><em>~5 h di guida, cena in centro</em></div></div>
+                <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G2 · GIORNO 2</span><b>Bled + gola di Vintgar</b><em>battello, castello, sentiero</em></div></div>
+                <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G3 · GIORNO 3</span><b>Lago di Bohinj</b><em>o Grotta di Postumia</em></div></div>
+                <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G4 · GIORNO 4</span><b>Pirano e la costa</b><em>tramonto sul mare</em></div></div>
+                <div class="stop"><div class="rail"><span class="tick"></span></div><div class="stop-txt"><span class="g">G5 · GIORNO 5</span><b>Lubiana → Milano</b><em>rientro</em></div></div>
+              </div>
+            </div>
+            <div class="d-cost">
+              <div class="sec-head"><div><div class="kicker">Tariffe</div><h3>Spese per persona</h3></div><span class="toggle"><span class="on">5 giorni</span><span>1 settimana</span></span></div>
+              <div class="tr-row"><span class="tr-lbl">Spostamenti</span><span class="toggle"><span class="on">Auto</span><span>Treni + bus</span></span></div>
+              <div class="price-big"><b>€ 290–320</b><span>a testa · 4 notti</span></div>
+              <div class="cost-row"><span class="lbl">Auto condivisa</span><span class="linebar"><i style="--c:#0019A8; width:54%"></i></span><span class="amt">€54</span></div>
+              <div class="cost-row"><span class="lbl">Appartamento</span><span class="linebar"><i style="--c:#E1251B; width:88%"></i></span><span class="amt">€88</span></div>
+              <div class="cost-row"><span class="lbl">Cibo</span><span class="linebar"><i style="--c:#007A53; width:100%"></i></span><span class="amt">€100</span></div>
+              <div class="cost-row"><span class="lbl">Ingressi</span><span class="linebar"><i style="--c:#FFD329; width:40%"></i></span><span class="amt">€40</span></div>
+              <div class="cost-row"><span class="lbl">Varie</span><span class="linebar"><i style="--c:#EE7C0E; width:10%"></i></span><span class="amt">€10</span></div>
+              <div class="fine">Esclusi voli e treni per Milano · dettaglio apribile</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-sec">
+          <div class="sec-head"><div><div class="kicker">Galleria</div><h3>I posti in foto</h3></div></div>
+          <div class="gal4">
+            <div class="tile"><div class="ph"></div><div class="cap"><i class="bullet" style="--c:#007A53"></i>Lago di Bled</div></div>
+            <div class="tile"><div class="ph ph--green"></div><div class="cap"><i class="bullet" style="--c:#007A53"></i>Bohinj</div></div>
+            <div class="tile"><div class="ph ph--sea"></div><div class="cap"><i class="bullet" style="--c:#0098D4"></i>Pirano</div></div>
+            <div class="tile"><div class="ph ph--warm"></div><div class="cap"><i class="bullet" style="--c:#EE7C0E"></i>Škocjan</div></div>
+          </div>
+        </div>
+
+        <div class="d-cta">
+          <div><h3>Chi viene?</h3><p>Dimmi quale periodo ti va e fissiamo la data.</p></div>
+          <div class="cta-btns"><span class="btn-yellow">Scrivimi →</span></div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="notes">
+      <div class="note">
+        <b>Palette Tube</b>
+        Rosso Central, blu Piccadilly, giallo Circle, verde District, arancio Overground.
+        <div class="swatches">
+          <i style="background:#E1251B"></i><i style="background:#0019A8"></i><i style="background:#FFD329"></i><i style="background:#007A53"></i><i style="background:#EE7C0E"></i><i style="background:#fbfaf7"></i>
+        </div>
+      </div>
+      <div class="note note-blue">
+        <b>Tipografia</b>
+        Sans geometrico stile Johnston: Gill Sans / Trebuchet MS. Titoli bold, etichette maiuscole, niente serif.
+      </div>
+      <div class="note note-pink">
+        <b>Elementi Tube</b>
+        Wordmark testuale, linea rossa con tacche delle fermate, pallini colorati delle linee, pannello bianco da stazione, bottone "Way out" blu/giallo.
+      </div>
+      <div class="note">
+        <b>Foto e interazioni</b>
+        Foto reali o generate per Bled, Bohinj, Pirano, Škocjan, Lubiana; toggle 5 giorni / 1 settimana e Auto / Treni + bus (i frame 01b e 02 mostrano lo stato Treni + bus); contatto con "Scrivimi".
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
