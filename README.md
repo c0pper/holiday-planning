@@ -2,6 +2,8 @@
 
 Piano di viaggio in Slovenia (primavera 2027): base a Lubiana, 4 giorni o una settimana.
 
+**Pagina online:** https://c0pper.github.io/holiday-planning/
+
 ## Prototipo React
 
 Landing page mobile-first in stile Tube londinese, con foto reali (Wikimedia Commons).

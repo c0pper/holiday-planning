@@ -1,6 +1,6 @@
 # Prototipo web — landing in stile Tube
 
-Stato: prototipo React funzionante (Vite), approvato lo schema v7.
+Stato: prototipo React funzionante (Vite), approvato lo schema v7 e pubblicato su GitHub Pages: https://c0pper.github.io/holiday-planning/
 
 ## Decisioni recepite
 
@@ -27,6 +27,11 @@ npm run dev       # sviluppo
 npm run build     # build di produzione in dist/
 npm run preview   # anteprima della build
 ```
+
+## Pubblicazione
+
+- Repository pubblico `c0pper/holiday-planning`.
+- Deploy automatico su GitHub Pages a ogni push su `main` tramite `.github/workflows/deploy.yml`.
 
 ## File principali
 
