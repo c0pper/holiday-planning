@@ -1,0 +1,65 @@
+{
+  "hero-bled": {
+    "title": "File:Lake Bled from the Mountain.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ALake_Bled_from_the_Mountain.jpg",
+    "artist": "Canadianhockey91",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "bled-alt": {
+    "title": "File:06 Lac de Bled (3) (34197174672).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3A06_Lac_de_Bled_%283%29_%2834197174672%29.jpg",
+    "artist": "Kévin Veau",
+    "license": "Public domain",
+    "licenseUrl": ""
+  },
+  "bohinj-reflect": {
+    "title": "File:Ausblick Bohinj jezero (27169249907).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AAusblick_Bohinj_jezero_%2827169249907%29.jpg",
+    "artist": "domjisch from Graz, Austria",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "bohinj-aerial": {
+    "title": "File:Aerial image of Lake Bohinj (view from the south).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AAerial_image_of_Lake_Bohinj_%28view_from_the_south%29.jpg",
+    "artist": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "ljubljana": {
+    "title": "File:Ljubljana Castle hill above the houses of the old town (December 2026).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ALjubljana_Castle_hill_above_the_houses_of_the_old_town_%28December_2026%29.jpg",
+    "artist": "Ludovic Delot",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "piran": {
+    "title": "File:Slovenia 2026 706 Piran.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ASlovenia_2026_706_Piran.jpg",
+    "artist": "Scotch Mist",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "piran-houses": {
+    "title": "File:Houses at Prešeren Embankment. Piran, 20240504 1555 8581.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AHouses_at_Pre%C5%A1eren_Embankment._Piran%2C_20240504_1555_8581.jpg",
+    "artist": "Jakub Hałun",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "skocjan-gold": {
+    "title": "File:2144-Skocjan-Caves (27904364205).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3A2144-Skocjan-Caves_%2827904364205%29.jpg",
+    "artist": "xiquinhosilva",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "skocjan-cave": {
+    "title": "File:2134-Skocjan-Caves (27802955942).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3A2134-Skocjan-Caves_%2827802955942%29.jpg",
+    "artist": "xiquinhosilva",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  }
+}
