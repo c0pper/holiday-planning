@@ -51,6 +51,61 @@ div[id] {
   scroll-margin-top: 78px;
 }
 
+/* ---------- Clickable photos ---------- */
+.photo-button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: zoom-in;
+  display: block;
+  font: inherit;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  width: 100%;
+}
+
+.photo-button-fill {
+  height: 100%;
+}
+
+.photo-button img {
+  transition: transform 0.5s ease;
+}
+
+.photo-button:hover img,
+.photo-button:focus-visible img {
+  transform: scale(1.04);
+}
+
+.photo-button::after {
+  background: rgba(251, 250, 247, 0.94)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230019A8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.2'/%3E%3Cpath d='m15.2 15.2 5 5M10.5 7.6v5.8M7.6 10.5h5.8'/%3E%3C/svg%3E")
+    center / 15px 15px no-repeat;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  content: '';
+  height: 28px;
+  pointer-events: none;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  transition: transform 0.2s ease;
+  width: 28px;
+  z-index: 3;
+}
+
+.photo-button:hover::after,
+.photo-button:focus-visible::after {
+  transform: scale(1.08);
+}
+
+.photo-button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 .container {
   width: 100%;
   max-width: var(--container);
@@ -792,7 +847,8 @@ h3 {
 .gallery-cap {
   align-items: center;
   background: rgba(251, 250, 247, 0.96);
- bottom: 0;
+  bottom: 0;
+  z-index: 2;
   display: flex;
   font-size: 0.82rem;
   font-weight: 700;
@@ -943,6 +999,129 @@ h3 {
 
 .credits a {
   color: var(--blue);
+}
+
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  align-items: center;
+  background: rgba(7, 11, 16, 0.92);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 18px;
+  position: fixed;
+  z-index: 100;
+}
+
+.lightbox-figure {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  max-width: 100%;
+}
+
+.lightbox-figure img {
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  height: auto;
+  max-height: calc(100vh - 128px);
+  max-height: calc(100dvh - 128px);
+  max-width: calc(100vw - 32px);
+  object-fit: contain;
+  width: auto;
+}
+
+.lightbox-cap {
+  align-items: center;
+  background: var(--paper);
+  border-radius: 6px;
+  color: var(--ink);
+  display: flex;
+  font-size: 0.9rem;
+  font-weight: 700;
+  gap: 7px;
+  max-width: 100%;
+  padding: 8px 12px;
+}
+
+.lightbox-cap small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+.lightbox-btn {
+  align-items: center;
+  background: var(--paper);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  color: var(--blue);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--font);
+  font-size: 1.7rem;
+  font-weight: 700;
+  height: 42px;
+  justify-content: center;
+  line-height: 1;
+  padding: 0 0 3px;
+  position: fixed;
+  width: 42px;
+  z-index: 101;
+}
+
+.lightbox-btn:hover,
+.lightbox-btn:focus-visible {
+  background: var(--yellow);
+  outline: none;
+}
+
+.lightbox-btn:focus-visible {
+  box-shadow: 0 0 0 3px #fff, 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.lightbox-close {
+  font-size: 1.6rem;
+  padding-bottom: 4px;
+  right: 14px;
+  top: 14px;
+}
+
+.lightbox-prev {
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-next {
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 600px) {
+  .lightbox {
+    padding: 12px;
+  }
+  .lightbox-figure img {
+    max-height: calc(100vh - 150px);
+    max-height: calc(100dvh - 150px);
+  }
+  .lightbox-btn {
+    height: 40px;
+    width: 40px;
+  }
+  .lightbox-prev {
+    left: 8px;
+  }
+  .lightbox-next {
+    right: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

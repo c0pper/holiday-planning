@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   DURATIONS,
   TRANSPORTS,
   PLACES,
   GALLERY,
+  PHOTOS,
   ITINERARIES,
   COSTS,
   TICKETS,
@@ -39,9 +40,98 @@ function DurationToggle({ value, onChange }) {
   return <Toggle value={value} onChange={onChange} options={DURATION_OPTIONS} label="Durata" />
 }
 
+function Lightbox({ index, onClose, onPrev, onNext }) {
+  const closeRef = useRef(null)
+  const photo = PHOTOS[index]
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        onPrev()
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        onNext()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [onClose, onPrev, onNext])
+
+  return (
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Foto: ${photo.caption}`}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <button
+        ref={closeRef}
+        type="button"
+        className="lightbox-btn lightbox-close"
+        onClick={onClose}
+        aria-label="Chiudi"
+      >
+        ×
+      </button>
+      <button type="button" className="lightbox-btn lightbox-prev" onClick={onPrev} aria-label="Foto precedente">
+        ‹
+      </button>
+      <figure className="lightbox-figure">
+        <img src={photo.src} alt={photo.alt} />
+        <figcaption className="lightbox-cap">
+          <span className="bullet" style={{ '--c': photo.color }} aria-hidden="true" />
+          <span>{photo.caption}</span>
+          <small>
+            {index + 1} / {PHOTOS.length}
+          </small>
+        </figcaption>
+      </figure>
+      <button type="button" className="lightbox-btn lightbox-next" onClick={onNext} aria-label="Foto successiva">
+        ›
+      </button>
+    </div>
+  )
+}
+
 export default function App() {
   const [duration, setDuration] = useState('short')
   const [transport, setTransport] = useState('car')
+  const [lightbox, setLightbox] = useState(null)
+  const triggerRef = useRef(null)
+
+  const openPhoto = useCallback((id, trigger) => {
+    const idx = PHOTOS.findIndex((p) => p.id === id)
+    if (idx < 0) return
+    triggerRef.current = trigger
+    setLightbox(idx)
+  }, [])
+
+  const closeLightbox = useCallback(() => {
+    setLightbox(null)
+    window.requestAnimationFrame(() => triggerRef.current?.focus())
+  }, [])
+
+  const prevPhoto = useCallback(() => {
+    setLightbox((idx) => (idx == null ? idx : (idx - 1 + PHOTOS.length) % PHOTOS.length))
+  }, [])
+
+  const nextPhoto = useCallback(() => {
+    setLightbox((idx) => (idx == null ? idx : (idx + 1) % PHOTOS.length))
+  }, [])
 
   const cost = COSTS[transport][duration]
   const itinerary = ITINERARIES[transport][duration]
@@ -83,7 +173,12 @@ export default function App() {
 
       <main id="top">
         <section className="hero container" aria-labelledby="hero-title">
-          <div className="hero-photo">
+          <button
+            type="button"
+            className="hero-photo photo-button"
+            onClick={(event) => openPhoto('hero-bled', event.currentTarget)}
+            aria-label="Ingrandisci la foto del lago di Bled"
+          >
             <img
               src="photos/hero-bled.webp"
               width="1800"
@@ -91,7 +186,7 @@ export default function App() {
               alt="Il lago di Bled con l'isola, il castello e le montagne sullo sfondo"
               fetchPriority="high"
             />
-          </div>
+          </button>
           <div className="hero-plate">
             <div className="kicker">Piano di viaggio</div>
             <h1 id="hero-title">Andiamo in Slovenia?</h1>
@@ -129,9 +224,14 @@ export default function App() {
           <div className="places-grid">
             {PLACES.map((p) => (
               <article className="stop-card" key={p.name}>
-                <div className="stop-card-photo">
+                <button
+                  type="button"
+                  className="stop-card-photo photo-button"
+                  onClick={(event) => openPhoto(p.photo, event.currentTarget)}
+                  aria-label={`Ingrandisci la foto: ${p.name}`}
+                >
                   <img src={`photos/${p.img}`} alt={p.alt} loading="lazy" width="1400" height="933" />
-                </div>
+                </button>
                 <div className="stop-card-label">
                   <span className="bullet" style={{ '--c': p.color }} aria-hidden="true" />
                   <div>
@@ -251,7 +351,14 @@ export default function App() {
           <div className="gallery-grid">
             {GALLERY.map((g) => (
               <figure className="gallery-tile" key={g.name}>
-                <img src={`photos/${g.img}`} alt={g.alt} loading="lazy" width="1400" height="933" />
+                <button
+                  type="button"
+                  className="photo-button photo-button-fill"
+                  onClick={(event) => openPhoto(g.photo, event.currentTarget)}
+                  aria-label={`Ingrandisci la foto: ${g.name}`}
+                >
+                  <img src={`photos/${g.img}`} alt={g.alt} loading="lazy" width="1400" height="933" />
+                </button>
                 <figcaption className="gallery-cap">
                   <span className="bullet" style={{ '--c': g.color }} aria-hidden="true" />
                   {g.name}
@@ -324,6 +431,10 @@ export default function App() {
           </ul>
         </details>
       </footer>
+
+      {lightbox !== null && (
+        <Lightbox index={lightbox} onClose={closeLightbox} onPrev={prevPhoto} onNext={nextPhoto} />
+      )}
     </>
   )
 }
